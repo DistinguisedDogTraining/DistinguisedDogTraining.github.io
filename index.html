@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distinguished Dog Training - Session Report</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2c5f7c;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .category {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .category:hover {
+            border-color: #2c5f7c;
+            box-shadow: 0 4px 12px rgba(44, 95, 124, 0.1);
+        }
+        
+        .category-title {
+            color: #2c5f7c;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2c5f7c;
+        }
+        
+        .training-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            transition: background 0.2s ease;
+        }
+        
+        .training-item:hover {
+            background: rgba(44, 95, 124, 0.05);
+            padding-left: 5px;
+            border-radius: 4px;
+        }
+        
+        .training-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #2c5f7c;
+        }
+        
+        .training-item label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 0.95em;
+            color: #333;
+        }
+        
+        .button-container {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .generate-btn {
+            background: #2c5f7c;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(44, 95, 124, 0.3);
+        }
+        
+        .generate-btn:hover {
+            background: #234a61;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(44, 95, 124, 0.4);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .select-all {
+            margin-bottom: 10px;
+            padding: 8px 0;
+            font-weight: 600;
+            color: #2c5f7c;
+        }
+        
+        .select-all input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #2c5f7c;
+        }
+        
+        .comments-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .comments-section h3 {
+            color: #2c5f7c;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+        
+        .comments-section textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1em;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+        
+        .comments-section textarea:focus {
+            outline: none;
+            border-color: #2c5f7c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐕 Distinguished Dog Training</h1>
+            <p>Training Session Report Generator</p>
+        </div>
+        
+        <div class="content">
+            <div class="comments-section">
+                <h3>Session Notes & Comments</h3>
+                <textarea id="sessionComments" placeholder="Enter any specific notes about the dog, owner, or session here (e.g., dog's name, behavior observations, progress notes, recommendations for next session)..."></textarea>
+            </div>
+            
+            <div class="categories-grid" id="categories"></div>
+            
+            <div class="button-container">
+                <button class="generate-btn" onclick="generatePDF()">Generate PDF Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const trainingData = {
+            "Training Fundamentals": [
+                "Clicker Training (Positive Reinforcement)",
+                "Look at Me",
+                "Sit",
+                "Lie Down",
+                "Stay",
+                "Wait"
+            ],
+            "Impulse Training": [
+                "Impulse Basics",
+                "Guest Welcome (Boundary)",
+                "Guest Welcome (Lead)",
+                "Click to Calm",
+                "Barking (Quiet 1, 2, 3)",
+                "Barking 1 – 5",
+                "*Fig 8 Walking"
+            ],
+            "Focus Training": [
+                "Touch",
+                "Paws Up",
+                "Middle",
+                "Magic Hands",
+                "Loose Lead Walking",
+                "*Fig 8 Walking",
+                "Settle Mat"
+            ],
+            "Bonding": [
+                "Zone Work",
+                "Ping Pong",
+                "Tug – Engage/Disengage",
+                "*Middle",
+                "*Look at me",
+                "*Touch"
+            ],
+            "Recall Training": [
+                "Ping Pong (Mobile)",
+                "Chase the Legs",
+                "Chase Around",
+                "Push & Chase",
+                "Where is my owner"
+            ],
+            "Scent/Find Work": [
+                "Throw & Fetch",
+                "Throw & Fetch (extended)",
+                "Place & Fetch (visual)",
+                "Place & Fetch (Blind)",
+                "Cone work"
+            ],
+            "Specialist": [
+                "Counter Conditioning",
+                "Conditioned Emotional Response",
+                "Separation Anxiety",
+                "Separation Related Behaviours"
+            ]
+        };
+
+        // Build the interface
+        function buildInterface() {
+            const container = document.getElementById('categories');
+            
+            Object.entries(trainingData).forEach(([category, items]) => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+                
+                const title = document.createElement('div');
+                title.className = 'category-title';
+                title.textContent = category;
+                categoryDiv.appendChild(title);
+                
+                // Select All checkbox for category
+                const selectAllDiv = document.createElement('div');
+                selectAllDiv.className = 'select-all';
+                const selectAllCheckbox = document.createElement('input');
+                selectAllCheckbox.type = 'checkbox';
+                selectAllCheckbox.id = `selectall-${category}`;
+                selectAllCheckbox.onchange = function() {
+                    const checkboxes = categoryDiv.querySelectorAll('.training-item input[type="checkbox"]');
+                    checkboxes.forEach(cb => cb.checked = this.checked);
+                };
+                const selectAllLabel = document.createElement('label');
+                selectAllLabel.textContent = 'Select All';
+                selectAllLabel.style.cursor = 'pointer';
+                selectAllLabel.onclick = () => selectAllCheckbox.click();
+                selectAllDiv.appendChild(selectAllCheckbox);
+                selectAllDiv.appendChild(selectAllLabel);
+                categoryDiv.appendChild(selectAllDiv);
+                
+                // Individual training items
+                items.forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'training-item';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `${category}-${item}`;
+                    checkbox.dataset.category = category;
+                    checkbox.dataset.item = item;
+                    
+                    const label = document.createElement('label');
+                    label.textContent = item;
+                    label.htmlFor = checkbox.id;
+                    
+                    itemDiv.appendChild(checkbox);
+                    itemDiv.appendChild(label);
+                    categoryDiv.appendChild(itemDiv);
+                });
+                
+                container.appendChild(categoryDiv);
+            });
+        }
+
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Collect selected items
+            const selected = {};
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
+                if (checkbox.dataset.category && checkbox.dataset.item) {
+                    if (!selected[checkbox.dataset.category]) {
+                        selected[checkbox.dataset.category] = [];
+                    }
+                    selected[checkbox.dataset.category].push(checkbox.dataset.item);
+                }
+            });
+            
+            // Get comments
+            const comments = document.getElementById('sessionComments').value.trim();
+            
+            if (Object.keys(selected).length === 0) {
+                alert('Please select at least one training type');
+                return;
+            }
+            
+            // Title
+            doc.setFontSize(20);
+            doc.setTextColor(44, 95, 124);
+            doc.text('Distinguished Dog Training', 105, 20, { align: 'center' });
+            
+            doc.setFontSize(14);
+            doc.text('Training Session Report', 105, 30, { align: 'center' });
+            
+            // Date
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            const today = new Date().toLocaleDateString('en-GB');
+            doc.text(`Date: ${today}`, 105, 38, { align: 'center' });
+            
+            let yPos = 50;
+            
+            // Add comments section if there are any
+            if (comments) {
+                doc.setFontSize(12);
+                doc.setTextColor(44, 95, 124);
+                doc.setFont(undefined, 'bold');
+                doc.text('Session Notes:', 20, yPos);
+                yPos += 7;
+                
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                doc.setFont(undefined, 'normal');
+                
+                // Split comments into lines that fit the page width
+                const maxWidth = 170;
+                const commentLines = doc.splitTextToSize(comments, maxWidth);
+                
+                commentLines.forEach(line => {
+                    if (yPos > 270) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    doc.text(line, 20, yPos);
+                    yPos += 5;
+                });
+                
+                yPos += 10; // Extra space after comments
+            }
+            
+            // Add a separator line
+            doc.setDrawColor(44, 95, 124);
+            doc.setLineWidth(0.5);
+            if (yPos > 260) {
+                doc.addPage();
+                yPos = 20;
+            }
+            doc.line(20, yPos, 190, yPos);
+            yPos += 10;
+            
+            // Training activities header
+            doc.setFontSize(12);
+            doc.setTextColor(44, 95, 124);
+            doc.setFont(undefined, 'bold');
+            doc.text('Training Activities Covered:', 20, yPos);
+            yPos += 10;
+            
+            // Training activities
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            
+            Object.entries(selected).forEach(([category, items]) => {
+                // Check if we need a new page
+                if (yPos > 250) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                
+                // Category header
+                doc.setFontSize(13);
+                doc.setTextColor(44, 95, 124);
+                doc.setFont(undefined, 'bold');
+                doc.text(category, 20, yPos);
+                yPos += 7;
+                
+                // Items
+                doc.setFontSize(11);
+                doc.setTextColor(0, 0, 0);
+                doc.setFont(undefined, 'normal');
+                
+                items.forEach(item => {
+                    if (yPos > 270) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    doc.text(`• ${item}`, 25, yPos);
+                    yPos += 6;
+                });
+                
+                yPos += 5; // Extra space between categories
+            });
+            
+            // Save the PDF
+            doc.save(`Dog_Training_Session_${today.replace(/\//g, '-')}.pdf`);
+        }
+
+        // Initialize
+        buildInterface();
+    </script>
+</body>
+</html>
